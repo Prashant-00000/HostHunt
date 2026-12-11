@@ -1,0 +1,42 @@
+id: hh-0002-encoded-obfuscated-powershell
+title: Encoded or Obfuscated PowerShell Execution
+status: stable
+level: high
+description: >
+  Detects PowerShell launched with Base64-encoded commands (-enc / -EncodedCommand),
+  FromBase64String decoding, or Invoke-Expression (IEX) combined with a remote
+  download primitive.
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+  - attack.t1027
+falsepositives:
+  - Configuration management tools (SCCM/Intune/Ansible) running Base64-encoded PowerShell deployment scripts.
+  - Signed admin scripts using Invoke-WebRequest interactively.
+detection:
+  selection_proc:
+    EventID: 1
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_enc:
+    CommandLine|re: '(?:^|\s)[-/](?:e|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s+[''"]?[A-Za-z0-9+/=]{8,}'
+  selection_b64:
+    CommandLine|contains: 'FromBase64String'
+  selection_iex:
+    CommandLine|contains:
+      - 'iex'
+      - 'Invoke-Expression'
+  selection_download:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+      - 'DownloadString'
+      - 'DownloadFile'
+      - 'WebClient'
+      - 'Invoke-WebRequest'
+      - 'iwr '
+      - 'curl '
+      - 'wget '
+  condition: selection_proc and (selection_enc or selection_b64 or (selection_iex and selection_download))

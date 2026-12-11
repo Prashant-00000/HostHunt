@@ -1,0 +1,20 @@
+id: hh-0005-registry-run-persistence
+title: Registry Run or RunOnce Key Persistence
+status: stable
+level: medium
+description: >
+  Detects Sysmon Event ID 13 registry value modifications targeting Windows
+  CurrentVersion\Run or RunOnce keys commonly abused for user/system persistence.
+tags:
+  - attack.persistence
+  - attack.t1547.001
+falsepositives:
+  - Legitimate software installers and updaters registering startup entries.
+  - Enterprise login agents or endpoint management tools.
+detection:
+  selection:
+    EventID: 13
+    TargetObject|contains: '\CurrentVersion\Run'
+  filter_empty:
+    Details: '(Empty)'
+  condition: selection and not filter_empty

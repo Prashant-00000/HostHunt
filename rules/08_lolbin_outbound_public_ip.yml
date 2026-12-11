@@ -1,0 +1,41 @@
+id: hh-0008-lolbin-outbound-public-ip
+title: Outbound Public IP Connection from Script/LOLBin Interpreter
+status: stable
+level: medium
+description: >
+  Detects Sysmon Event ID 3 outbound network connections to public IP addresses
+  initiated by PowerShell, rundll32, regsvr32, mshta, or certutil.
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+falsepositives:
+  - Administrative PowerShell scripts contacting external APIs, package repositories, or cloud endpoints.
+  - Certutil downloading Microsoft root certificate updates or CRLs.
+detection:
+  selection:
+    EventID: 3
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\mshta.exe'
+      - '\certutil.exe'
+  filter_empty:
+    DestinationIp: null
+  filter_private:
+    DestinationIp|startswith:
+      - '10.'
+      - '127.'
+      - '169.254.'
+      - '192.168.'
+      - '0.'
+      - '::1'
+      - 'fe80:'
+      - 'fc'
+      - 'fd'
+  filter_private_172:
+    DestinationIp|re: '^172\.(?:1[6-9]|2[0-9]|3[0-1])\.'
+  filter_cgnat:
+    DestinationIp|re: '^100\.(?:6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.'
+  condition: selection and not filter_empty and not filter_private and not filter_private_172 and not filter_cgnat

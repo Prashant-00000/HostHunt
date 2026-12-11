@@ -1,0 +1,27 @@
+id: hh-0007-lsass-memory-access
+title: Suspicious LSASS Memory Access
+status: stable
+level: critical
+description: >
+  Detects Sysmon Event ID 10 process access to lsass.exe with high-privilege
+  memory read/all-access masks indicative of credential dumping (e.g., Mimikatz,
+  procdump, comsvcs.dll MiniDump).
+tags:
+  - attack.credential_access
+  - attack.t1003.001
+falsepositives:
+  - Antivirus/EDR sensors, Windows Defender (MsMpEng.exe), and system health monitoring tools inspecting LSASS.
+  - Crash dump collection utilities invoked during legitimate diagnostics.
+detection:
+  selection:
+    EventID: 10
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|re: '^0x0*(?:1010|1410|143a|1438|1f0fff|1f1fff|1f2fff|1f3fff|1fffff)$'
+  filter_system:
+    Image|endswith:
+      - '\csrss.exe'
+      - '\wininit.exe'
+      - '\lsass.exe'
+      - '\services.exe'
+      - '\MsMpEng.exe'
+  condition: selection and not filter_system

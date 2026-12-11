@@ -1,0 +1,25 @@
+id: hh-0003-certutil-download-decode
+title: Certutil Used for File Download or Base64 Decode
+status: stable
+level: high
+description: >
+  Detects abuse of certutil.exe to download remote payloads (-urlcache) or
+  decode Base64/hex staged payloads (-decode / -decodehex).
+tags:
+  - attack.command_and_control
+  - attack.t1105
+falsepositives:
+  - Certificate authority enrollment scripts updating CRL/AIA caches via certutil -urlcache.
+  - PKI troubleshooting by administrators.
+detection:
+  selection:
+    EventID: 1
+    Image|endswith: '\certutil.exe'
+    CommandLine|contains:
+      - '-urlcache'
+      - '/urlcache'
+      - '-decode'
+      - '/decode'
+      - '-decodehex'
+      - '/decodehex'
+  condition: selection

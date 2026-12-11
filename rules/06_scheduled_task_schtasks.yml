@@ -1,0 +1,19 @@
+id: hh-0006-scheduled-task-schtasks
+title: Scheduled Task Creation via Schtasks
+status: stable
+level: medium
+description: >
+  Detects creation of a Windows scheduled task using schtasks.exe /create,
+  frequently used for persistence or lateral execution.
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1053.005
+falsepositives:
+  - Legitimate software installers, backup agents, and IT maintenance scripts creating scheduled tasks.
+detection:
+  selection:
+    EventID: 1
+    Image|endswith: '\schtasks.exe'
+    CommandLine|re: '(?:^|\s)[/-]create(?:\s|$)'
+  condition: selection

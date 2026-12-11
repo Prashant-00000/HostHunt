@@ -1,0 +1,30 @@
+id: hh-0001-office-spawning-shell
+title: Office Application Spawning Scripting or Shell Interpreter
+status: stable
+level: high
+description: >
+  Detects Microsoft Office applications (Word, Excel, PowerPoint, Outlook)
+  spawning command shells or scripting engines, a common macro/maldoc initial
+  execution pattern.
+tags:
+  - attack.execution
+  - attack.t1204.002
+falsepositives:
+  - Legitimate enterprise add-ins or COM automation scripts invoking cmd.exe or powershell.exe.
+  - Custom document export/conversion macros maintained by IT.
+detection:
+  selection:
+    EventID: 1
+    ParentImage|endswith:
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\powerpnt.exe'
+      - '\outlook.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+  condition: selection

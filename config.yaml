@@ -1,0 +1,49 @@
+# HostHunt Configuration
+# All scoring weights, thresholds, allowlists, and runtime defaults live here.
+
+database:
+  path: data/hosthunt.db
+
+rules:
+  dir: rules
+  generated_dir: rules/generated
+
+reports:
+  dir: reports
+
+enrichment:
+  cache_ttl_hours: 24
+  timeout_seconds: 10
+  virustotal_min_interval_seconds: 15.5  # Free tier: 4 requests/minute
+  prefer_offline_when_no_keys: true
+
+correlation:
+  window_minutes: 30
+
+scoring:
+  severity_weights:
+    low: 10
+    medium: 25
+    high: 40
+    critical: 60
+  malicious_ioc_bonus: 30
+  multi_technique_bonus: 15
+  office_or_browser_root_bonus: 10
+  allowlist_penalty: -20
+
+verdicts:
+  benign_max: 29       # score < 30 -> benign
+  suspicious_max: 59   # 30 <= score <= 59 -> suspicious; >= 60 -> escalate
+
+# Allowlist entries reduce the incident score by allowlist_penalty (-20)
+# and record the match in the score breakdown.
+allowlist:
+  processes:
+    - image_endswith: "\\windows\\system32\\svchost.exe"
+      reason: "Standard Windows service host"
+    - image_endswith: "\\microsoft\\edgeupdate\\microsoftedgeupdate.exe"
+      reason: "Signed Edge updater"
+  command_lines:
+    - contains: "microsoft\\windows\\windowsupdate"
+      reason: "Windows Update maintenance"
+  users: []

@@ -1,0 +1,47 @@
+id: hh-0004-signed-binary-proxy-execution
+title: Signed-Binary Proxy Execution via Regsvr32, Rundll32, or Mshta
+status: stable
+level: high
+description: >
+  Detects living-off-the-land proxy execution using regsvr32 (remote SCT / scrobj.dll),
+  rundll32 (javascript protocol or DLLs in user-writable directories), or mshta
+  executing a remote URL.
+tags:
+  - attack.defense_evasion
+  - attack.t1218
+falsepositives:
+  - Legacy enterprise installers registering temporary DLLs from %TEMP% or AppData.
+  - Internal HTA administrative portals hosted over HTTP/HTTPS.
+detection:
+  selection_regsvr32_url:
+    EventID: 1
+    Image|endswith: '\regsvr32.exe'
+    CommandLine|contains:
+      - '/i:http'
+      - '-i:http'
+  selection_regsvr32_scrobj:
+    EventID: 1
+    Image|endswith: '\regsvr32.exe'
+    CommandLine|contains: 'scrobj.dll'
+  selection_rundll32_js:
+    EventID: 1
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains: 'javascript:'
+  selection_rundll32_writable:
+    EventID: 1
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains:
+      - '\Users\'
+      - '\AppData\'
+      - '\ProgramData\'
+      - '\Temp\'
+      - '\Tmp\'
+      - '\Public\'
+  selection_mshta_url:
+    EventID: 1
+    Image|endswith: '\mshta.exe'
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+      - 'ftp://'
+  condition: 1 of selection*
